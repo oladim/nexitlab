@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexIT — Virtual Lab Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#4561EC; --brand-2:#6E84FF; --brand-deep:#2E3CB8; --brand-ink:#161C52;
+  --brand-soft:#EDF0FE; --brand-soft2:#DFE5FD;
+  --accent:#FFC83D; --accent-deep:#D89A00;
+  --ink:#14161F; --ink-2:#3D4357; --slate:#646B82; --slate-2:#969CB2;
+  --line:#EBEDF4; --line-2:#E0E3EE;
+  --bg:#F4F5FA; --card:#FFFFFF;
+  --ok:#13A06B; --ok-soft:#E3F6EE;
+  --lab-bg:#0A0C15; --lab-panel:#10131F; --lab-line:#222840; --lab-text:#C3C9DD;
+  --r:18px; --r-sm:12px;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --ease-2:cubic-bezier(.34,1.56,.64,1);
+  --sh-1:0 1px 2px rgba(20,22,31,.05);
+  --sh-2:0 4px 14px -6px rgba(46,60,184,.12),0 1px 3px rgba(20,22,31,.04);
+  --sh-3:0 24px 50px -18px rgba(46,60,184,.28),0 8px 20px -12px rgba(20,22,31,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden;letter-spacing:-.005em}
+.mono{font-family:'IBM Plex Mono',monospace}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font-family:inherit}
+.hidden{display:none!important}
+::selection{background:var(--brand-soft2)}
+
+/* grain + scrollbars */
+.grain{position:fixed;inset:0;z-index:200;pointer-events:none;opacity:.035;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-thumb{background:#d3d7e3;border-radius:10px;border:3px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:#c2c7d8}
+
+/* logo */
+.logo{font-family:'Archivo';font-weight:800;letter-spacing:-.04em;display:inline-flex;align-items:flex-start}
+.logo .nex{color:var(--brand)} .logo .it{color:var(--ink)}
+.logo .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:3px;margin-top:.18em}
+
+/* ============ LOGIN ============ */
+#login{position:fixed;inset:0;display:flex;z-index:50;background:#080a14;overflow:hidden}
+#login .left{flex:1.1;position:relative;overflow:hidden;display:none}
+@media(min-width:920px){#login .left{display:block}}
+.mesh{position:absolute;inset:-20%;filter:blur(10px)}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.85;will-change:transform}
+.blob.b1{width:560px;height:560px;background:radial-gradient(circle,#4561EC,transparent 65%);top:-8%;left:30%;animation:drift1 18s var(--ease) infinite alternate}
+.blob.b2{width:460px;height:460px;background:radial-gradient(circle,#6E84FF,transparent 65%);bottom:-6%;left:-4%;animation:drift2 22s var(--ease) infinite alternate}
+.blob.b3{width:320px;height:320px;background:radial-gradient(circle,#2E3CB8,transparent 60%);top:38%;right:-4%;animation:drift3 20s var(--ease) infinite alternate}
+@keyframes drift1{to{transform:translate(-60px,50px) scale(1.12)}}
+@keyframes drift2{to{transform:translate(70px,-40px) scale(1.08)}}
+@keyframes drift3{to{transform:translate(-40px,-50px) scale(1.15)}}
+#login .grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:52px 52px;mask-image:radial-gradient(130% 100% at 35% 30%,#000,transparent 78%)}
+.left-inner{position:relative;z-index:3;height:100%;padding:66px 70px;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+.left-inner .logo{font-size:28px} .left-inner .logo .it{color:#fff}
+.pitch .eyebrow{font-family:'IBM Plex Mono';font-size:11.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--accent);margin-bottom:24px;opacity:0;animation:up .9s var(--ease) .15s forwards}
+.pitch h1{font-family:'Archivo';font-weight:800;font-size:clamp(36px,3.7vw,54px);line-height:1.03;letter-spacing:-.035em;color:#fff}
+.pitch h1 span{display:block;opacity:0;animation:up 1s var(--ease) forwards}
+.pitch h1 span:nth-child(1){animation-delay:.22s}.pitch h1 span:nth-child(2){animation-delay:.32s}.pitch h1 span:nth-child(3){animation-delay:.42s}
+.pitch p{color:#aab2d8;margin-top:22px;font-size:15.5px;line-height:1.65;max-width:430px;opacity:0;animation:up 1s var(--ease) .55s forwards}
+.stats{display:flex;gap:42px;margin-top:42px;opacity:0;animation:up 1s var(--ease) .68s forwards}
+.stat .n{font-family:'Archivo';font-weight:800;font-size:32px;color:#fff}
+.stat .n b{color:var(--brand-2)}
+.stat .l{font-size:12px;color:#7f87ad;margin-top:4px;letter-spacing:.01em}
+.foot{font-size:12px;color:#5f6party;color:#646c92;opacity:0;animation:up 1s var(--ease) .8s forwards}
+#login .right{flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:28px}
+.auth-card{width:100%;max-width:384px;animation:up .9s var(--ease) both}
+.auth-card .m-logo{display:none}
+@media(max-width:919px){.auth-card .m-logo{display:flex;font-size:26px;justify-content:center;margin-bottom:28px}}
+.auth-card h2{font-family:'Archivo';font-weight:700;font-size:26px;letter-spacing:-.03em}
+.auth-card .sub{color:var(--slate);font-size:14px;margin:8px 0 30px}
+.field{margin-bottom:15px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--slate);margin-bottom:7px;letter-spacing:.01em}
+.field input{width:100%;padding:13px 15px;border:1.5px solid var(--line-2);border-radius:var(--r-sm);font-size:14.5px;background:#fff;transition:.22s var(--ease);color:var(--ink)}
+.field input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
+.auth-meta{display:flex;justify-content:space-between;align-items:center;margin:2px 0 22px;font-size:13px}
+.auth-meta label{display:flex;gap:7px;align-items:center;color:var(--slate);font-weight:500}
+.auth-meta a{color:var(--brand);text-decoration:none;font-weight:600}
+.btn-primary{width:100%;padding:14px;background:var(--brand);color:#fff;border-radius:var(--r-sm);font-weight:700;font-size:14.5px;transition:.22s var(--ease);box-shadow:0 10px 24px -10px rgba(69,97,236,.8);position:relative;overflow:hidden}
+.btn-primary:hover{background:var(--brand-deep);transform:translateY(-2px);box-shadow:0 16px 30px -12px rgba(69,97,236,.85)}
+.btn-primary:active{transform:translateY(0) scale(.99)}
+.sso{display:flex;align-items:center;gap:12px;margin:22px 0;color:var(--slate-2);font-size:11.5px}
+.sso::before,.sso::after{content:"";flex:1;height:1px;background:var(--line-2)}
+.btn-sso{width:100%;padding:12px;border:1.5px solid var(--line-2);border-radius:var(--r-sm);font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:center;gap:9px;background:#fff;transition:.22s var(--ease)}
+.btn-sso:hover{border-color:var(--brand);background:var(--brand-soft);transform:translateY(-1px)}
+
+/* ============ APP SHELL ============ */
+#app{display:flex;height:100vh;opacity:0}
+#app.in{opacity:1;transition:opacity .5s var(--ease)}
+.sidebar{width:252px;flex-shrink:0;background:#0C0F1C;color:#cdd2e6;display:flex;flex-direction:column;padding:24px 16px;position:relative}
+.sidebar::after{content:"";position:absolute;top:0;right:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,rgba(110,132,255,.25),transparent)}
+.sidebar .brand{font-size:23px;padding:4px 10px 24px} .sidebar .brand .nex{color:var(--brand-2)} .sidebar .brand .it{color:#fff}
+.nav-group{font-family:'IBM Plex Mono';font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#525a82;padding:16px 12px 8px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:11px;color:#a6adcf;font-size:14px;font-weight:500;transition:.2s var(--ease);width:100%;text-align:left;position:relative}
+.nav-item svg{width:18px;height:18px;flex-shrink:0;transition:.2s}
+.nav-item:hover{background:#161A2C;color:#fff}
+.nav-item:hover svg{transform:translateX(1px)}
+.nav-item.active{background:linear-gradient(100deg,var(--brand),var(--brand-2));color:#fff;box-shadow:0 10px 22px -10px rgba(69,97,236,.9)}
+.nav-item .badge{margin-left:auto;font-size:10.5px;background:#222842;color:#aeb6e0;padding:1px 8px;border-radius:20px;font-weight:600;font-family:'IBM Plex Mono'}
+.nav-item.active .badge{background:rgba(255,255,255,.22);color:#fff}
+.sidebar .spacer{flex:1}
+.res-card{background:#151A2C;border:1px solid #20263e;border-radius:14px;padding:15px}
+.rc-top{display:flex;align-items:center;gap:8px;font-size:12px;color:#aab1d0;font-weight:600;margin-bottom:12px}
+.dot-live{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(19,160,107,.5);animation:pulse 2.4s infinite}
+.res-label{display:flex;justify-content:space-between;font-size:11px;color:#7d84ad;margin-bottom:5px}
+.res-bar{height:6px;border-radius:6px;background:#262c44;overflow:hidden}
+.res-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--brand),var(--brand-2));width:0;transition:width 1.4s var(--ease)}
+.user-chip{display:flex;align-items:center;gap:11px;padding:10px;border-radius:13px;margin-top:13px;border:1px solid #1d2238;transition:.2s}
+.user-chip:hover{background:#13182a}
+.avatar{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;font-family:'Archivo'}
+.user-chip .u-name{font-size:13.5px;font-weight:600;color:#fff;line-height:1.2}
+.user-chip .u-role{font-size:11px;color:#7d84ad}
+.user-chip button{margin-left:auto;color:#7d84ad;transition:.2s}
+.user-chip button:hover{color:#fff}
+
+.main{flex:1;overflow-y:auto;position:relative}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(244,245,250,.72);backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line);padding:15px 38px;display:flex;align-items:center;gap:18px}
+.topbar .crumb{font-family:'IBM Plex Mono';font-size:10.5px;color:var(--slate-2);letter-spacing:.1em;text-transform:uppercase}
+.topbar h1{font-family:'Archivo';font-weight:700;font-size:21px;letter-spacing:-.03em;margin-top:2px}
+.search{margin-left:auto;display:flex;align-items:center;gap:9px;background:#fff;border:1.5px solid var(--line-2);border-radius:11px;padding:9px 13px;width:248px;color:var(--slate-2);transition:.22s var(--ease)}
+.search:focus-within{border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft);width:280px}
+.search input{border:none;outline:none;font-size:13.5px;width:100%;color:var(--ink)}
+.bell{width:41px;height:41px;border-radius:11px;border:1.5px solid var(--line-2);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--slate);position:relative;transition:.2s var(--ease)}
+.bell:hover{border-color:var(--brand);color:var(--brand);transform:translateY(-1px)}
+.bell::after{content:"";position:absolute;top:9px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--accent);border:2px solid #fff}
+.content{padding:30px 38px 70px}
+.enter{animation:viewIn .55s var(--ease) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* hero */
+.hero{background:linear-gradient(118deg,var(--brand-ink),var(--brand) 145%);border-radius:24px;padding:38px 40px;color:#fff;position:relative;overflow:hidden;box-shadow:var(--sh-3)}
+.hero .grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(85% 130% at 92% 6%,#000,transparent 72%)}
+.hero .glow{position:absolute;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(110,132,255,.55),transparent 65%);top:-160px;right:-60px;filter:blur(20px)}
+.hero .eyebrow{font-family:'IBM Plex Mono';font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);position:relative}
+.hero h2{font-family:'Archivo';font-weight:800;font-size:clamp(26px,2.5vw,33px);letter-spacing:-.03em;margin-top:12px;position:relative;max-width:560px;line-height:1.08}
+.hero p{color:#c4cbf2;margin-top:11px;max-width:500px;position:relative;font-size:15px;line-height:1.55}
+.hero .cta{margin-top:26px;display:inline-flex;align-items:center;gap:9px;background:#fff;color:var(--brand-ink);padding:13px 22px;border-radius:12px;font-weight:700;font-size:14.5px;position:relative;transition:.25s var(--ease)}
+.hero .cta:hover{transform:translateY(-2px);box-shadow:0 18px 36px -14px rgba(0,0,0,.55)}
+.hero .cta:active{transform:translateY(0)}
+.hero .ring{position:absolute;right:44px;top:50%;transform:translateY(-50%);display:none}
+@media(min-width:1080px){.hero .ring{display:block}}
+
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:18px}
+.stat-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:var(--sh-2);transition:.3s var(--ease)}
+.stat-card:hover{transform:translateY(-3px);box-shadow:var(--sh-3);border-color:var(--brand-soft2)}
+.stat-card .ico{width:40px;height:40px;border-radius:12px;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.stat-card .ico.y{background:#FFF6DD;color:var(--accent-deep)}
+.stat-card .ico.g{background:var(--ok-soft);color:var(--ok)}
+.stat-card .num{font-family:'Archivo';font-weight:800;font-size:30px;letter-spacing:-.025em}
+.stat-card .num small{font-size:15px;color:var(--slate);font-weight:600}
+.stat-card .lbl{color:var(--slate);font-size:12.5px;margin-top:3px}
+
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin:34px 0 16px}
+.sec-head h3{font-family:'Archivo';font-weight:700;font-size:18px;letter-spacing:-.03em}
+.sec-head a{font-size:13px;color:var(--brand);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:4px;transition:.2s}
+.sec-head a:hover{gap:7px}
+
+.continue{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}
+@media(max-width:1120px){.continue{grid-template-columns:1fr}}
+.resume-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--sh-2);display:flex;gap:20px;align-items:center;transition:.3s var(--ease)}
+.resume-card:hover{box-shadow:var(--sh-3);transform:translateY(-2px)}
+.glyph{width:66px;height:66px;border-radius:16px;background:linear-gradient(140deg,var(--brand),var(--brand-2));display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;font-family:'Archivo';font-weight:800;font-size:13px;line-height:1.1;text-align:center;box-shadow:0 12px 24px -10px rgba(69,97,236,.7)}
+.phase-tag{font-family:'IBM Plex Mono';font-size:10.5px;color:var(--brand);letter-spacing:.08em;font-weight:600}
+.resume-card h4{font-family:'Archivo';font-weight:700;font-size:17px;margin-top:6px;letter-spacing:-.02em}
+.pbar{height:7px;background:#eef0f7;border-radius:7px;margin-top:14px;overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-2));border-radius:7px;width:0;transition:width 1.3s var(--ease)}
+.pmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--slate);margin-top:8px}
+.btn-go{margin-left:auto;flex-shrink:0}
+.mini-cert{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--sh-2)}
+.mini-cert h4{font-family:'Archivo';font-weight:700;font-size:15px;margin-bottom:6px}
+.cert-line{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.cert-line:last-child{border:none}
+.cert-line .cb{width:28px;height:28px;border-radius:8px;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;font-family:'IBM Plex Mono'}
+.cs{margin-left:auto;font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.02em}
+.cs.done{background:var(--ok-soft);color:var(--ok)}.cs.prog{background:#FFF6DD;color:var(--accent-deep)}.cs.lock{background:#F0F1F7;color:var(--slate-2)}
+
+/* catalog */
+.track{position:relative}
+.track::before{content:"";position:absolute;left:48px;top:30px;bottom:30px;width:2px;background:linear-gradient(180deg,var(--line-2),var(--line-2));z-index:0}
+.phase{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 24px;box-shadow:var(--sh-2);margin-bottom:14px;transition:.3s var(--ease);position:relative;overflow:hidden;z-index:1}
+.phase:hover{box-shadow:var(--sh-3);transform:translateY(-2px);border-color:var(--brand-soft2)}
+.phase.locked{opacity:.66}
+.phase.locked:hover{transform:none;box-shadow:var(--sh-2)}
+.phase-top{display:flex;align-items:flex-start;gap:18px}
+.phase-no{width:52px;height:52px;border-radius:15px;background:var(--brand-soft);color:var(--brand);font-family:'Archivo';font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:3px solid #fff;box-shadow:0 0 0 1px var(--line-2),var(--sh-1);position:relative;z-index:2}
+.phase.done .phase-no{background:var(--ok);color:#fff;box-shadow:0 0 0 1px var(--ok),0 8px 16px -8px rgba(19,160,107,.6)}
+.phase.locked .phase-no{background:#F0F1F7;color:var(--slate-2);box-shadow:0 0 0 1px var(--line-2)}
+.phase.curr .phase-no{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;box-shadow:0 0 0 1px var(--brand),0 10px 20px -8px rgba(69,97,236,.7)}
+.phase-info{flex:1;min-width:0}
+.phase-info h3{font-family:'Archivo';font-weight:700;font-size:18px;letter-spacing:-.025em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.phase-info .desc{color:var(--slate);font-size:13.5px;margin-top:5px;line-height:1.5}
+.pills{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+.pill{font-size:11px;font-weight:600;padding:4px 11px;border-radius:20px;background:#F2F3F9;color:var(--slate);display:inline-flex;align-items:center;gap:5px}
+.pill.diff-b{background:var(--ok-soft);color:var(--ok)}
+.pill.diff-i{background:var(--brand-soft);color:var(--brand)}
+.pill.diff-a{background:#FDEBE9;color:#D24B3B}
+.pill.cert{background:#FFF6DD;color:var(--accent-deep)}
+.pill.live{background:var(--brand-soft);color:var(--brand)}
+.pill.live i{width:6px;height:6px;border-radius:50%;background:var(--brand);animation:pulse 2s infinite}
+.phase-cta{flex-shrink:0;align-self:center}
+.btn-lab{background:var(--brand);color:#fff;padding:11px 18px;border-radius:12px;font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:8px;transition:.25s var(--ease);white-space:nowrap;box-shadow:0 8px 18px -8px rgba(69,97,236,.7)}
+.btn-lab:hover{background:var(--brand-deep);transform:translateY(-2px)}
+.btn-lab:active{transform:translateY(0) scale(.98)}
+.btn-lab.ghost{background:var(--brand-soft);color:var(--brand);box-shadow:none}
+.btn-lab.ghost:hover{background:var(--brand-soft2)}
+.btn-lab.lockbtn{background:#F0F1F7;color:var(--slate-2);cursor:not-allowed;box-shadow:none}
+.btn-lab.lockbtn:hover{transform:none}
+.lab-list{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:860px){.lab-list{grid-template-columns:1fr}}
+.lab-row{display:flex;align-items:center;gap:11px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;font-size:13.5px;transition:.2s var(--ease);cursor:pointer;background:#fff}
+.lab-row:hover{border-color:var(--brand);background:var(--brand-soft);transform:translateX(3px)}
+.lab-row .lstate{width:21px;height:21px;border-radius:7px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.lab-row .lstate.ok{background:var(--ok-soft);color:var(--ok)}
+.lab-row .lstate.todo{border:1.6px solid var(--line-2)}
+.lab-row .lname{font-weight:500}
+.lab-row .ltime{margin-left:auto;font-family:'IBM Plex Mono';font-size:10px;color:var(--slate-2);letter-spacing:.06em}
+
+/* ============ LAB SESSION ============ */
+#lab{position:fixed;inset:0;background:var(--lab-bg);color:var(--lab-text);z-index:60;display:flex;flex-direction:column;opacity:0;transform:scale(.985)}
+#lab.in{opacity:1;transform:none;transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.lab-topbar{height:56px;flex-shrink:0;background:#080a13;border-bottom:1px solid var(--lab-line);display:flex;align-items:center;padding:0 18px;gap:16px}
+.lab-topbar .logo{font-size:17px}.lab-topbar .logo .nex{color:var(--brand-2)}.lab-topbar .logo .it{color:#fff}
+.lt-title{font-size:13px;color:#969ec0}.lt-title b{color:#fff;font-weight:600}
+.lab-timer{margin-left:auto;font-family:'IBM Plex Mono';font-size:14px;background:#10131f;border:1px solid var(--lab-line);padding:7px 14px;border-radius:10px;color:#fff;display:flex;align-items:center;gap:9px}
+.lab-timer .dot-live{background:var(--accent);box-shadow:0 0 0 0 rgba(255,200,61,.4)}
+.lab-btn{padding:9px 15px;border-radius:10px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:7px;transition:.2s var(--ease)}
+.lab-btn.reset{background:#171c2c;color:#c3c9dd;border:1px solid var(--lab-line)}
+.lab-btn.reset:hover{background:#1f2538;transform:translateY(-1px)}
+.lab-btn.end{background:#3a1320;color:#ff8095;border:1px solid #54202f}
+.lab-btn.end:hover{background:#4a1828}
+.lab-body{flex:1;display:flex;min-height:0}
+.lab-guide{width:372px;flex-shrink:0;background:var(--lab-panel);border-right:1px solid var(--lab-line);overflow-y:auto;padding:24px}
+.g-phase{font-family:'IBM Plex Mono';font-size:10.5px;letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
+.lab-guide h2{font-family:'Archivo';font-weight:700;font-size:21px;color:#fff;margin-top:9px;letter-spacing:-.025em;line-height:1.12}
+.lab-guide .obj{font-size:13px;color:#969ec0;margin-top:10px;line-height:1.6}
+.g-progress{margin:22px 0 6px;height:6px;background:#222840;border-radius:6px;overflow:hidden}
+.g-progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ffd96b);border-radius:6px;width:40%;transition:width .6s var(--ease)}
+.g-progress-l{font-family:'IBM Plex Mono';font-size:10.5px;color:#6b7299;margin-bottom:16px}
+.step{display:flex;gap:13px;padding:14px 0;border-bottom:1px solid var(--lab-line)}
+.step .sn{width:24px;height:24px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;font-family:'IBM Plex Mono';transition:.3s}
+.step.done .sn{background:var(--ok);color:#fff}
+.step.curr .sn{background:var(--accent);color:#1a1300;box-shadow:0 0 0 4px rgba(255,200,61,.15)}
+.step.todo .sn{border:1.5px solid var(--lab-line);color:#5a6188}
+.step .stxt{font-size:13px;line-height:1.5}
+.step.done .stxt{color:#646c92;text-decoration:line-through}
+.step.curr .stxt{color:#fff;font-weight:500}.step.todo .stxt{color:#969ec0}
+.step code{font-family:'IBM Plex Mono';background:#0a0c14;padding:1px 6px;border-radius:5px;font-size:11.5px;color:#8fd0ff}
+.g-submit{margin-top:22px;width:100%;padding:13px;background:var(--brand);color:#fff;border-radius:12px;font-weight:700;font-size:14px;transition:.25s var(--ease);box-shadow:0 10px 22px -10px rgba(69,97,236,.9)}
+.g-submit:hover{background:var(--brand-deep);transform:translateY(-2px)}
+.lab-stage{flex:1;background:#05060d;display:flex;flex-direction:column;min-width:0;position:relative}
+.stage-tabs{height:44px;flex-shrink:0;background:#080a13;border-bottom:1px solid var(--lab-line);display:flex;align-items:flex-end;padding:0 14px;gap:4px}
+.stage-tab{padding:9px 16px;font-size:12px;color:#7d84ad;border-radius:9px 9px 0 0;display:flex;align-items:center;gap:8px;transition:.2s;cursor:pointer}
+.stage-tab:hover{color:#c3c9dd}
+.stage-tab.active{background:#05060d;color:#fff;border:1px solid var(--lab-line);border-bottom-color:#05060d}
+.tdot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.console{flex:1;padding:24px;font-family:'IBM Plex Mono';font-size:13px;line-height:1.75;overflow-y:auto;color:#b6bdd6}
+.console .c-line{white-space:pre-wrap}
+.prompt{color:var(--accent)}.console .ok{color:#5fd99a}.console .info{color:#7fb5ff}.console .warn{color:#ffcb6b}.console .muted{color:#5a6188}
+.cursor{display:inline-block;width:8px;height:15px;background:var(--accent);vertical-align:middle;animation:blink 1.05s steps(1) infinite}
+
+.provision{position:absolute;inset:44px 0 0;background:var(--lab-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5}
+.prov-ring{position:relative;width:64px;height:64px}
+.prov-ring svg{transform:rotate(-90deg)}
+.prov-ring .pc{font-family:'IBM Plex Mono';font-size:13px;color:#fff;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.prov-title{margin-top:24px;font-family:'IBM Plex Mono';font-size:13.5px;color:#969ec0}
+.prov-title b{color:#fff}
+.prov-steps{margin-top:20px;font-family:'IBM Plex Mono';font-size:12px;color:#4f5680;text-align:left;width:330px}
+.prov-steps div{padding:5px 0;display:flex;gap:9px;align-items:center;transition:.3s}
+.prov-steps div .pm{width:14px;flex-shrink:0}
+.prov-steps div.active{color:var(--accent)}
+.prov-steps div.ok{color:#5fd99a}
+
+/* toast */
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(140px);background:#0C0F1C;color:#fff;padding:14px 22px;border-radius:14px;font-size:14px;z-index:90;display:flex;align-items:center;gap:12px;box-shadow:0 24px 54px -16px rgba(0,0,0,.65);border:1px solid #232a44;transition:transform .5s var(--ease-2)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast .ti{width:24px;height:24px;border-radius:7px;background:var(--ok);display:flex;align-items:center;justify-content:center}
+
+/* shared keyframes */
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes blink{50%{opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(19,160,107,.5)}70%{box-shadow:0 0 0 6px rgba(19,160,107,0)}100%{box-shadow:0 0 0 0 rgba(19,160,107,0)}}
+.stagger>*{opacity:0;animation:up .65s var(--ease) forwards}
+.stagger>*:nth-child(1){animation-delay:.05s}.stagger>*:nth-child(2){animation-delay:.12s}
+.stagger>*:nth-child(3){animation-delay:.19s}.stagger>*:nth-child(4){animation-delay:.26s}
+.stagger>*:nth-child(5){animation-delay:.33s}.stagger>*:nth-child(6){animation-delay:.40s}
+.lab-guide::-webkit-scrollbar-thumb,.console::-webkit-scrollbar-thumb{background:#2a3050;border-color:transparent}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="left">
+    <div class="mesh"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+    <div class="grid-bg"></div>
+    <div class="left-inner">
+      <div class="logo"><span class="nex">Nex</span><span class="it">IT</span><span class="dot"></span></div>
+      <div class="pitch">
+        <div class="eyebrow">// Virtual Lab Platform</div>
+        <h1><span>Build real</span><span>infrastructure.</span><span>Break it. Fix it. Get hired.</span></h1>
+        <p>Hands-on enterprise IT labs — networking, servers, cloud and security — running live in your browser. No installs, no VPN.</p>
+        <div class="stats">
+          <div class="stat"><div class="n"><b>12</b></div><div class="l">Career phases</div></div>
+          <div class="stat"><div class="n"><b>60+</b></div><div class="l">Live labs</div></div>
+          <div class="stat"><div class="n"><b>15</b></div><div class="l">Certs aligned</div></div>
+        </div>
+      </div>
+      <div class="foot">© 2026 NexIT · MSP / SMB &amp; Enterprise IT training</div>
+    </div>
+  </div>
+  <div class="right">
+    <div class="auth-card">
+      <div class="logo m-logo"><span class="nex">Nex</span><span class="it">IT</span><span class="dot"></span></div>
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in to launch your labs and track your progress.</p>
+      <div class="field"><label>Work email</label><input type="email" value="alex.mensah@nexit.io"></div>
+      <div class="field"><label>Password</label><input type="password" value="demo1234"></div>
+      <div class="auth-meta"><label><input type="checkbox" checked> Keep me signed in</label><a href="#">Forgot password?</a></div>
+      <button class="btn-primary" onclick="signIn()">Sign in to NexIT</button>
+      <div class="sso">or continue with</div>
+      <button class="btn-sso" onclick="signIn()">
+        <svg width="17" height="17" viewBox="0 0 23 23"><path fill="#f25022" d="M1 1h10v10H1z"/><path fill="#7fba00" d="M12 1h10v10H12z"/><path fill="#00a4ef" d="M1 12h10v10H1z"/><path fill="#ffb900" d="M12 12h10v10H12z"/></svg>
+        Microsoft Entra ID (SSO)
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <aside class="sidebar">
+    <div class="logo brand"><span class="nex">Nex</span><span class="it">IT</span><span class="dot"></span></div>
+    <div class="nav-group">Learn</div>
+    <button class="nav-item active" data-v="dashboard" onclick="nav('dashboard',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button>
+    <button class="nav-item" data-v="catalog" onclick="nav('catalog',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Lab Catalog<span class="badge">12</span></button>
+    <button class="nav-item" data-v="dashboard" onclick="nav('dashboard',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>My Progress</button>
+    <div class="nav-group">Career</div>
+    <button class="nav-item" data-v="dashboard" onclick="nav('dashboard',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/></svg>Certifications</button>
+    <button class="nav-item" data-v="dashboard" onclick="nav('dashboard',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Portfolio</button>
+    <div class="spacer"></div>
+    <div class="res-card">
+      <div class="rc-top"><span class="dot-live"></span> Lab cluster · online</div>
+      <div class="res-label"><span>Pod capacity</span><span>7 / 12 running</span></div>
+      <div class="res-bar"><i id="podBar"></i></div>
+    </div>
+    <div class="user-chip">
+      <div class="avatar">AM</div>
+      <div><div class="u-name">Alex Mensah</div><div class="u-role">Trainee · MSP track</div></div>
+      <button onclick="signOut()" title="Sign out"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div><div class="crumb" id="crumb">NexIT / Home</div><h1 id="pageTitle">Dashboard</h1></div>
+      <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="Search labs, tools, certs…"></div>
+      <button class="bell"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="content" id="view-dashboard">
+      <div class="hero">
+        <div class="grid-bg"></div><div class="glow"></div>
+        <div class="eyebrow">// Welcome back, Alex</div>
+        <h2>You're <span id="heroPct">0</span>% through the program</h2>
+        <p>Keep your streak going — finish the Active Directory phase to unlock Microsoft 365 &amp; Endpoint Management.</p>
+        <button class="cta" onclick="nav('catalog',q('[data-v=catalog]'))">Continue learning<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+        <svg class="ring" width="124" height="124" viewBox="0 0 124 124">
+          <circle cx="62" cy="62" r="52" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="11"/>
+          <circle id="ringArc" cx="62" cy="62" r="52" fill="none" stroke="#FFC83D" stroke-width="11" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" transform="rotate(-90 62 62)"/>
+          <text x="62" y="60" text-anchor="middle" fill="#fff" font-family="Archivo" font-weight="800" font-size="27" id="ringTxt">0%</text>
+          <text x="62" y="79" text-anchor="middle" fill="#c4cbf2" font-family="IBM Plex Mono" font-size="9">COMPLETE</text>
+        </svg>
+      </div>
+
+      <div class="stat-row stagger" id="statRow">
+        <div class="stat-card"><div class="ico g"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg></div><div class="num" data-count="21">0</div><div class="lbl">Labs completed</div></div>
+        <div class="stat-card"><div class="ico y"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div class="num" data-count="68" data-suffix="h">0</div><div class="lbl">Lab time logged</div></div>
+        <div class="stat-card"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/></svg></div><div class="num" data-count="3">0</div><div class="lbl">Certs earned</div></div>
+        <div class="stat-card"><div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m13 2-3 7h6l-3 7"/></svg></div><div class="num" data-count="9"> <small>days</small></div><div class="lbl">Current streak</div></div>
+      </div>
+
+      <div class="continue">
+        <div>
+          <div class="sec-head"><h3>Continue where you left off</h3></div>
+          <div class="resume-card">
+            <div class="glyph">P3<br>AD</div>
+            <div style="flex:1;min-width:0">
+              <div class="phase-tag">PHASE 3 · LAB 4 OF 6</div>
+              <h4>Group Policy &amp; Drive Mappings</h4>
+              <div class="pbar"><i data-w="62"></i></div>
+              <div class="pmeta"><span>62% complete</span><span>~25 min left</span></div>
+            </div>
+            <button class="btn-lab btn-go" onclick="launchLab('Group Policy &amp; Drive Mappings','Phase 3 · Active Directory')">Resume<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+          <div class="sec-head" style="margin-top:24px"><h3>Recommended next</h3></div>
+          <div class="resume-card">
+            <div class="glyph" style="background:linear-gradient(140deg,#FFC83D,#e8a500);color:#1a1300;box-shadow:0 12px 24px -10px rgba(216,154,0,.6)">P4<br>365</div>
+            <div style="flex:1;min-width:0">
+              <div class="phase-tag" style="color:var(--accent-deep)">PHASE 4 · UNLOCKS SOON</div>
+              <h4>Microsoft 365 &amp; Endpoint Management</h4>
+              <div class="pmeta" style="margin-top:9px"><span>Entra ID · Intune · Exchange Online</span></div>
+            </div>
+            <button class="btn-lab ghost btn-go" onclick="nav('catalog',q('[data-v=catalog]'))">Preview</button>
+          </div>
+        </div>
+        <div class="mini-cert">
+          <h4>Certification track</h4>
+          <p style="font-size:12px;color:var(--slate);margin-bottom:6px">Aligned to your phases</p>
+          <div class="cert-line"><span class="cb">A+</span> CompTIA A+ <span class="cs done">Passed</span></div>
+          <div class="cert-line"><span class="cb">N+</span> CompTIA Network+ <span class="cs done">Passed</span></div>
+          <div class="cert-line"><span class="cb">MT</span> MikroTik MTCNA <span class="cs done">Passed</span></div>
+          <div class="cert-line"><span class="cb">CC</span> Cisco CCNA <span class="cs prog">In&nbsp;prep</span></div>
+          <div class="cert-line"><span class="cb">800</span> Microsoft AZ-800 <span class="cs prog">In&nbsp;prep</span></div>
+          <div class="cert-line"><span class="cb">S+</span> CompTIA Security+ <span class="cs lock">Locked</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATALOG -->
+    <div class="content hidden" id="view-catalog"><div class="track" id="phaseList"></div></div>
+  </main>
+</div>
+
+<!-- LAB SESSION -->
+<div id="lab" class="hidden">
+  <div class="lab-topbar">
+    <div class="logo"><span class="nex">Nex</span><span class="it">IT</span><span class="dot"></span></div>
+    <div class="lt-title"><span id="labPhase">Phase 3</span> · <b id="labName">Lab</b></div>
+    <div class="lab-timer"><span class="dot-live"></span> SESSION <span id="timer">01:59:14</span></div>
+    <button class="lab-btn reset" onclick="resetLab()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg> Reset to clean</button>
+    <button class="lab-btn end" onclick="endLab()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg> End session</button>
+  </div>
+  <div class="lab-body">
+    <div class="lab-guide">
+      <div class="g-phase" id="gPhase">Phase 3 · Active Directory</div>
+      <h2 id="gName">Group Policy &amp; Drive Mappings</h2>
+      <p class="obj">Create a GPO that maps a department network drive and applies a security baseline, then link it to the correct OU and verify on a client.</p>
+      <div class="g-progress"><i></i></div>
+      <div class="g-progress-l">2 of 5 steps complete</div>
+      <div class="step done"><div class="sn">✓</div><div class="stxt">Open <code>Group Policy Management</code> on DC01</div></div>
+      <div class="step done"><div class="sn">✓</div><div class="stxt">Create a new GPO named <code>Finance-Baseline</code></div></div>
+      <div class="step curr"><div class="sn">3</div><div class="stxt">Map drive <code>F:</code> → <code>\\FS01\Finance</code> under User Config → Preferences</div></div>
+      <div class="step todo"><div class="sn">4</div><div class="stxt">Link the GPO to the <code>Finance</code> OU</div></div>
+      <div class="step todo"><div class="sn">5</div><div class="stxt">Run <code>gpupdate /force</code> on CLIENT01 &amp; verify</div></div>
+      <button class="g-submit" onclick="submitLab()">Submit for validation</button>
+    </div>
+    <div class="lab-stage">
+      <div class="provision" id="provision">
+        <div class="prov-ring">
+          <svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="#222840" stroke-width="6"/><circle id="provArc" cx="32" cy="32" r="27" fill="none" stroke="#4561EC" stroke-width="6" stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="169.6"/></svg>
+          <div class="pc" id="provPct">0%</div>
+        </div>
+        <div class="prov-title">Provisioning your lab pod… <b id="provPhase"></b></div>
+        <div class="prov-steps" id="provSteps">
+          <div data-s><span class="pm">↳</span>Cloning templates: DC01, CLIENT01, FS01</div>
+          <div data-s><span class="pm">↳</span>Allocating isolated VLAN (pod-vlan-204)</div>
+          <div data-s><span class="pm">↳</span>Booting nodes &amp; applying cloud-init</div>
+          <div data-s><span class="pm">↳</span>Opening secure browser console (Guacamole)</div>
+        </div>
+      </div>
+      <div class="stage-tabs">
+        <div class="stage-tab active"><span class="tdot"></span> DC01 · Windows Server 2022</div>
+        <div class="stage-tab"><span class="tdot"></span> CLIENT01 · Windows 11</div>
+        <div class="stage-tab"><span class="tdot" style="background:#7fb5ff"></span> FS01 · File Server</div>
+      </div>
+      <div class="console" id="console"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"><div class="ti"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></div><span id="toastMsg">Done</span></div>
+
+<script>
+const q=s=>document.querySelector(s);
+/* ---- 12 phases ---- */
+const phases=[
+ {n:0,name:"IT Foundations",done:1,diff:"Beginner",dc:"diff-b",wk:"3 wks",desc:"Hardware, OSI/TCP-IP, subnetting drilled hard, the CLI, and the service-desk mindset.",cert:"CompTIA A+",tools:["Subnetting","UEFI","CLI","OSI Model"],labs:[["Build & diagnose a workstation",1],["Design a 3-subnet IP plan",1],["First Linux live boot",1]]},
+ {n:1,name:"OS Support: Windows & Linux",done:1,diff:"Beginner",dc:"diff-b",wk:"4 wks",desc:"Windows 10/11 + Server intro and Ubuntu/Rocky: users, services, permissions, PowerShell & Bash basics.",cert:"A+ / Linux+",tools:["Windows 11","Ubuntu","Rocky","PowerShell"],labs:[["User & group management",1],["SSH key auth & hardening",1],["Permissions & shared folders",1],["Scheduled tasks / cron",1]]},
+ {n:2,name:"Enterprise Networking",diff:"Intermediate",dc:"diff-i",wk:"6 wks",desc:"Cisco, MikroTik & UniFi end to end — VLANs, OSPF, NAT, ACLs, VPNs — plus pfSense firewall basics.",cert:"Network+ · CCNA · MTCNA",tools:["Cisco CML","MikroTik","UniFi","pfSense"],labs:[["VLANs & inter-VLAN routing",1],["OSPF multi-area",1],["NAT & ACLs",1],["MikroTik firewall + VPN",1],["UniFi guest WiFi isolation",1],["Build the full edge topology",0]]},
+ {n:3,name:"Server Administration & Identity",curr:1,diff:"Intermediate",dc:"diff-i",wk:"5 wks",desc:"Windows Server, Active Directory, hybrid Entra Connect, and virtualization on Hyper-V / ESXi / Proxmox.",cert:"Microsoft AZ-800/801",tools:["Server 2022","AD DS","Entra Connect","Proxmox"],labs:[["Promote a Domain Controller",1],["OUs, users & security groups",1],["File server + NTFS permissions",1],["Group Policy & drive mappings",2],["Hybrid identity with Entra Connect",0],["VM templates & snapshots",0]]},
+ {n:4,name:"Microsoft 365 & Endpoint Management",lock:1,diff:"Intermediate",dc:"diff-i",wk:"4 wks",desc:"Entra ID, Conditional Access & MFA, Exchange Online, Intune/Autopilot and Defender for Office 365.",cert:"MS-900 · MD-102 · MS-102",tools:["Entra ID","Intune","Exchange Online","Autopilot"],labs:[["Provision tenant & users",0],["Conditional Access + MFA",0],["Intune compliance policy",0],["Autopilot enrollment",0]]},
+ {n:5,name:"Cloud Fundamentals",lock:1,diff:"Intermediate",dc:"diff-i",wk:"4 wks",desc:"Core Azure and AWS — VMs/EC2, storage, virtual networks, IAM, NSGs and cost control.",cert:"AZ-900/104 · AWS CCP/SAA",tools:["Azure","AWS","VNet/VPC","IAM"],labs:[["Deploy a 2-tier app in Azure",0],["Replicate the network in AWS",0],["IAM least-privilege",0],["Set budget alarms",0]]},
+ {n:6,name:"Cybersecurity Essentials",lock:1,diff:"Advanced",dc:"diff-a",wk:"5 wks",desc:"Check Point/pfSense firewalls, IAM, EDR, vulnerability scanning, Zero Trust and incident response.",cert:"Security+ · CCSA",tools:["Check Point","Nessus","EDR","Zero Trust"],labs:[["Default-deny firewall ruleset",0],["Remote-access VPN",0],["Vulnerability scan & remediate",0],["Write an IR runbook",0]]},
+ {n:7,name:"Monitoring & Operations",lock:1,diff:"Intermediate",dc:"diff-i",wk:"3 wks",desc:"Zabbix & PRTG monitoring, Graylog & Security Onion logging, alerting and dashboards.",cert:"Vendor-neutral",tools:["Zabbix","PRTG","Graylog"],labs:[["SNMP device monitoring",0],["Service-down alerting",0],["Centralized log pipeline",0]]},
+ {n:8,name:"Service Management & Communications",lock:1,diff:"Intermediate",dc:"diff-i",wk:"3 wks",desc:"ServiceNow ITSM workflows, 3CX VoIP, and ITIL 4 service-desk practice.",cert:"ServiceNow CSA · ITIL 4",tools:["ServiceNow","3CX","CMDB","ITIL"],labs:[["Incident & change workflows",0],["Populate the CMDB",0],["Stand up a 3CX system",0]]},
+ {n:9,name:"Automation & Infrastructure as Code",lock:1,diff:"Advanced",dc:"diff-a",wk:"5 wks",desc:"PowerShell, Bash, Python, Ansible, Terraform, Docker & Git — automate everything you built by hand.",cert:"Terraform Assoc · EX294",tools:["PowerShell","Python","Ansible","Terraform","Docker"],labs:[["Bulk-create users in code",0],["Ansible hardening playbook",0],["Terraform the Azure env",0],["Containerize an app",0]]},
+ {n:10,name:"Backup, DR & Business Continuity",lock:1,diff:"Intermediate",dc:"diff-i",wk:"2 wks",desc:"Veeam, the 3-2-1 rule, immutable backups, RTO/RPO and a full ransomware recovery drill.",cert:"Veeam VMCE (opt.)",tools:["Veeam","3-2-1","Immutable","RTO/RPO"],labs:[["Back up the estate",0],["Ransomware recovery drill",0]]},
+ {n:11,name:"Capstone & Job Readiness",lock:1,diff:"Advanced",dc:"diff-a",wk:"4 wks",desc:"Build & defend a full enterprise under timed fault-injection, then résumé, portfolio & mock interviews.",cert:"Sit pending exams",tools:["Full stack","Fault injection","Portfolio"],labs:[["Build the enterprise",0],["Defend under fault injection",0],["Portfolio & interview prep",0]]}
+];
+
+function renderCatalog(){
+ q('#phaseList').innerHTML=phases.map((p,idx)=>{
+  const cls=p.lock?'locked':(p.done?'done':(p.curr?'curr':''));
+  const rows=p.labs.map(l=>{
+   const st=l[1]===1?'ok':'todo';
+   const mark=l[1]===1?'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>':'';
+   const click=p.lock?'':`onclick="launchLab('${l[0].replace(/'/g,"")}','Phase ${p.n} · ${p.name.replace(/'/g,"")}')"`;
+   return `<div class="lab-row" ${click}><span class="lstate ${st}">${mark}</span><span class="lname">${l[0]}</span><span class="ltime">LAB</span></div>`;
+  }).join('');
+  const cta=p.lock?`<button class="btn-lab lockbtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Locked</button>`
+   :(p.done?`<button class="btn-lab ghost" onclick="launchLab('${p.name.replace(/'/g,"")}','Phase ${p.n}')">Review</button>`
+   :`<button class="btn-lab" onclick="launchLab('${(p.labs.find(l=>l[1]!==1)||p.labs[0])[0].replace(/'/g,"")}','Phase ${p.n} · ${p.name.replace(/'/g,"")}')">Launch lab<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>`);
+  const numInner=p.done?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>':(p.lock?'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>':p.n);
+  return `<div class="phase ${cls}" style="animation:up .5s var(--ease) ${idx*0.04}s both">
+    <div class="phase-top">
+      <div class="phase-no">${numInner}</div>
+      <div class="phase-info">
+        <h3>${p.name} ${p.curr?'<span class="pill live"><i></i> IN PROGRESS</span>':''}</h3>
+        <div class="desc">${p.desc}</div>
+        <div class="pills"><span class="pill ${p.dc}">${p.diff}</span><span class="pill">${p.wk}</span>${p.tools.slice(0,4).map(t=>`<span class="pill">${t}</span>`).join('')}<span class="pill cert">🎓 ${p.cert}</span></div>
+      </div>
+      <div class="phase-cta">${cta}</div>
+    </div>
+    ${p.lock?'':`<div class="lab-list">${rows}</div>`}</div>`;
+ }).join('');
+}
+
+/* ---- auth ---- */
+function signIn(){
+ q('#login').style.transition='opacity .4s, transform .5s';q('#login').style.opacity='0';q('#login').style.transform='scale(1.02)';
+ setTimeout(()=>{q('#login').classList.add('hidden');const a=q('#app');a.classList.remove('hidden');requestAnimationFrame(()=>a.classList.add('in'));renderCatalog();animateDashboard();},420);
+}
+function signOut(){const a=q('#app');a.classList.remove('in');setTimeout(()=>{a.classList.add('hidden');const l=q('#login');l.classList.remove('hidden');l.style.opacity='1';l.style.transform='none';},300);}
+
+/* ---- dashboard intro animations ---- */
+function animateDashboard(){
+ // pod bar
+ setTimeout(()=>{q('#podBar').style.width='58%';q('.pbar i').style.width=q('.pbar i').dataset.w+'%';},250);
+ // ring + count up to 34
+ const arc=q('#ringArc'),C=326.7,target=34;
+ let s=null;
+ function ring(t){if(!s)s=t;const p=Math.min((t-s)/1400,1);const e=1-Math.pow(1-p,3);const v=Math.round(e*target);
+  arc.style.strokeDashoffset=C-(C*v/100);q('#ringTxt').textContent=v+'%';q('#heroPct').textContent=v;if(p<1)requestAnimationFrame(ring);}
+ requestAnimationFrame(ring);
+ // stat counters
+ document.querySelectorAll('[data-count]').forEach(el=>{
+  const t=+el.dataset.count,suf=el.dataset.suffix||'';const small=el.querySelector('small');
+  let st=null;function go(ts){if(!st)st=ts;const p=Math.min((ts-st)/1100,1);const e=1-Math.pow(1-p,3);const v=Math.round(e*t);
+   el.firstChild.textContent=v+suf+(small?' ':'');if(p<1)requestAnimationFrame(go);}requestAnimationFrame(go);
+ });
+}
+
+/* ---- nav with crossfade ---- */
+function nav(view,btn){
+ document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ const d=q('#view-dashboard'),c=q('#view-catalog');
+ const show=view==='dashboard'?d:c,hide=view==='dashboard'?c:d;
+ hide.classList.add('hidden');show.classList.remove('hidden');
+ show.classList.remove('enter');void show.offsetWidth;show.classList.add('enter');
+ const t={dashboard:['NexIT / Home','Dashboard'],catalog:['NexIT / Learn','Lab Catalog']};
+ q('#crumb').textContent=t[view][0];q('#pageTitle').textContent=t[view][1];
+ q('.main').scrollTop=0;
+ if(view==='dashboard')animateDashboard();
+}
+
+/* ---- lab session ---- */
+let timerInt;
+function launchLab(name,phase){
+ const lab=q('#lab');lab.classList.remove('hidden');requestAnimationFrame(()=>lab.classList.add('in'));
+ q('#labName').innerHTML=name;q('#gName').innerHTML=name;
+ q('#labPhase').textContent=phase.split('·')[0].trim();
+ q('#gPhase').textContent=phase;q('#provPhase').textContent=phase.split('·')[0].trim();
+ // provisioning
+ const prov=q('#provision');prov.style.display='flex';
+ const steps=[...document.querySelectorAll('#provSteps div')];steps.forEach(s=>{s.classList.remove('active','ok');s.querySelector('.pm').textContent='↳';});
+ const arc=q('#provArc'),C=169.6;let pct=0,si=0;
+ q('#provPct').textContent='0%';arc.style.strokeDashoffset=C;
+ const iv=setInterval(()=>{
+  pct+=Math.random()*7+3;if(pct>100)pct=100;
+  q('#provPct').textContent=Math.round(pct)+'%';arc.style.strokeDashoffset=C-(C*pct/100);
+  const stepIdx=Math.min(Math.floor(pct/25),steps.length-1);
+  if(stepIdx>si){if(steps[si]){steps[si].classList.replace('active','ok');steps[si].querySelector('.pm').textContent='✓';}si=stepIdx;}
+  steps[si].classList.add('active');
+  if(pct>=100){clearInterval(iv);steps.forEach(s=>{s.classList.add('ok');s.querySelector('.pm').textContent='✓';});
+   setTimeout(()=>{prov.style.display='none';typeConsole();},480);}
+ },140);
+ startTimer();
+}
+function startTimer(){let t=2*3600-46;clearInterval(timerInt);timerInt=setInterval(()=>{t--;const h=String(t/3600|0).padStart(2,'0'),m=String((t%3600)/60|0).padStart(2,'0'),s=String(t%60).padStart(2,'0');q('#timer').textContent=`${h}:${m}:${s}`;},1000);}
+const cl=[['muted','NexIT Lab Pod · isolated VLAN 204 · Guacamole RDP session established'],['muted','Windows Server 2022 Datacenter (Evaluation) — DC01.nexit.lab'],['',''],['prompt','PS C:\\Users\\Administrator> ','Get-ADDomain | Select Forest,DomainMode'],['info','Forest      : nexit.lab'],['info','DomainMode  : Windows2016Domain'],['',''],['prompt','PS C:\\Users\\Administrator> ','New-GPO -Name "Finance-Baseline"'],['ok','DisplayName : Finance-Baseline'],['ok','GpoStatus   : AllSettingsEnabled'],['ok','Id          : 7c3f9a21-44e0-4b6e-9d12-aa01f5e8c1b3'],['',''],['warn','» Now map drive F: → \\\\FS01\\Finance under User Config → Preferences'],['prompt','PS C:\\Users\\Administrator> ','']];
+function typeConsole(){const c=q('#console');c.innerHTML='';let i=0;(function nx(){if(i>=cl.length){c.insertAdjacentHTML('beforeend','<span class="cursor"></span>');return;}const[cls,txt,cmd]=cl[i];const ln=document.createElement('div');ln.className='c-line';ln.innerHTML=`<span class="${cls}">${txt}</span>`+(cmd?`<span style="color:#dde2f3">${cmd}</span>`:'');c.appendChild(ln);c.scrollTop=c.scrollHeight;i++;setTimeout(nx,(txt||cmd)?240:80);})();}
+function resetLab(){toast('Pod reset to clean snapshot · ready in ~20s');}
+function submitLab(){toast('Lab submitted · auto-validating your configuration…');}
+function endLab(){clearInterval(timerInt);const lab=q('#lab');lab.classList.remove('in');setTimeout(()=>lab.classList.add('hidden'),360);toast('Session ended · progress saved to your portfolio');}
+let toastT;function toast(m){const t=q('#toast');q('#toastMsg').textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200);}
+</script>
+</body>
+</html>

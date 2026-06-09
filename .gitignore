@@ -1,0 +1,23 @@
+# env & secrets
+.env
+*.env
+!*.env.example
+secrets/
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# node
+node_modules/
+dist/
+# os
+.DS_Store
+Thumbs.db
+# data / backups
+*.sqlite
+*.db
+backups/
+*.iso
+*.qcow2
+*.vdi
